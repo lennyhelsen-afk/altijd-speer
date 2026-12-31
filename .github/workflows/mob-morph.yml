@@ -19,3 +19,14 @@ jobs:
         with:
           name: mob-morph
           path: mob-morph/build/libs/
+      - name: Testen in het spel
+        working-directory: mob-morph
+        run: xvfb-run -a sh gradlew runClientGameTest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test
+          path: |
+            mob-morph/build/run/clientGameTest/screenshots/
+            mob-morph/build/run/clientGameTest/logs/
+            mob-morph/build/run/clientGameTest/crash-reports/
