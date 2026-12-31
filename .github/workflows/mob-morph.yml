@@ -3,6 +3,8 @@ on:
   push:
     paths: ['mob-morph/**', '.github/workflows/mob-morph.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,12 +23,15 @@ jobs:
           path: mob-morph/build/libs/
       - name: Testen in het spel
         working-directory: mob-morph
-        run: xvfb-run -a sh gradlew runClientGameTest
-      - uses: actions/upload-artifact@v7
+        run: sh gradlew runClientGameTest
+      - name: Resultaat bewaren
         if: always()
-        with:
-          name: test
-          path: |
-            mob-morph/build/run/clientGameTest/screenshots/
-            mob-morph/build/run/clientGameTest/logs/
-            mob-morph/build/run/clientGameTest/crash-reports/
+        run: |
+          mkdir -p /tmp/out
+          cp mob-morph/build/libs/*.jar /tmp/out/ || true
+          cp -r mob-morph/build/run/clientGameTest/screenshots mob-morph/build/run/clientGameTest/logs /tmp/out/ || true
+          cd /tmp/out
+          git init -q -b mob-morph-resultaat
+          git add -A
+          git -c user.name=build -c user.email=build@localhost commit -qm "Gebouwd uit $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" mob-morph-resultaat

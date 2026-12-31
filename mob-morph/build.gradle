@@ -32,6 +32,12 @@ fabricApi {
 	}
 }
 
+afterEvaluate {
+	tasks.named("runClientGameTest") {
+		jvmArgs "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
