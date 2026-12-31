@@ -75,8 +75,16 @@ public class MorphTest implements FabricClientGameTest {
 				}
 			}
 
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			for (EntityType<?> type : List.of(EntityType.CREEPER, EntityType.SPIDER, EntityType.ENDERMAN, EntityType.CHICKEN, EntityType.GHAST, EntityType.WARDEN)) {
+				context.runOnClient(client -> MobMorphClient.choose(type));
+				context.waitTicks(15);
+				context.takeScreenshot("ogen_" + MobMorph.name(type));
+			}
+
 			context.runOnClient(client -> MobMorphClient.choose(null));
-			context.waitTicks(6);
+			context.waitTicks(15);
+			context.takeScreenshot("ogen_normaal");
 			String normal = world.getServer().computeOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				return player.getMaxHealth() + " " + player.getBbHeight() + " " + player.getAbilities().mayfly;

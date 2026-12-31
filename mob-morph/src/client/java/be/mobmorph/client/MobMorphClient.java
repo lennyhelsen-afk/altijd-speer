@@ -96,6 +96,7 @@ public class MobMorphClient implements ClientModInitializer {
 				}
 			}
 			player.refreshDimensions();
+			client.gameRenderer.checkEntityPostEffect(client.options.getCameraType().isFirstPerson() ? client.getCameraEntity() : null);
 		}
 		if (shape == null || !animate || client.isPaused()) return;
 		// Laat de mob zelf zijn animaties doen (vleugels, tentakels, deeltjes).
