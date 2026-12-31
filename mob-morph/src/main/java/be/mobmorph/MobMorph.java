@@ -85,6 +85,10 @@ public class MobMorph implements ModInitializer {
 		modify(player, Attributes.MOVEMENT_SPEED, type == null ? 0 : Abilities.speed(type), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		modify(player, Attributes.JUMP_STRENGTH, type == null ? 0 : Abilities.jump(type), AttributeModifier.Operation.ADD_VALUE);
 
+		// Bij grote mobs gaat de camera verder weg, anders kijk je tegen de binnenkant aan.
+		double size = type == null ? 0 : Math.max(type.getWidth(), type.getHeight());
+		modify(player, Attributes.CAMERA_DISTANCE, Math.max(0, Math.min(16, size * 2.2 - 4)), AttributeModifier.Operation.ADD_VALUE);
+
 		if (player.isAlive()) player.setHealth(type == null ? Math.min(player.getHealth(), player.getMaxHealth()) : player.getMaxHealth());
 
 		if (!player.isCreative() && !player.isSpectator()) {

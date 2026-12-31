@@ -62,6 +62,7 @@ public class MorphTest implements FabricClientGameTest {
 				});
 				if (!state.isEmpty()) problems.add(name + ": " + state);
 
+				if (name.equals("ender_dragon")) context.waitTicks(20);
 				if (PICTURES.contains(name)) context.takeScreenshot("mob_" + name);
 				context.getInput().pressKey(GLFW.GLFW_KEY_R);
 				context.waitTicks(16);

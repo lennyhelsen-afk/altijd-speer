@@ -131,6 +131,11 @@ public class MobMorphClient implements ClientModInitializer {
 		to.yBodyRotO = from.yBodyRotO;
 		to.yHeadRot = from.yHeadRot;
 		to.yHeadRotO = from.yHeadRotO;
+		if (to.getType() == EntityType.ENDER_DRAGON) {
+			// Het model van de draak staat andersom.
+			to.setYRot(from.getYRot() + 180);
+			to.yRotO = from.yRotO + 180;
+		}
 		to.attackAnim = from.attackAnim;
 		to.oAttackAnim = from.oAttackAnim;
 		to.hurtTime = from.hurtTime;
