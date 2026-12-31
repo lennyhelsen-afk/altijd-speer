@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "mobmorph",
+	"version": "${version}",
+	"name": "Mob Morph",
+	"description": "Verander in elke mob, met zijn uiterlijk en krachten. Voor singleplayer.",
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["be.mobmorph.MobMorph"],
+		"client": ["be.mobmorph.client.MobMorphClient"]
+	},
+	"mixins": ["mobmorph.mixins.json", { "config": "mobmorph.client.mixins.json", "environment": "client" }],
+	"depends": { "fabricloader": ">=0.17.3", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
