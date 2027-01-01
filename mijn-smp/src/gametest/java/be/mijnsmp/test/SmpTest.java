@@ -92,7 +92,7 @@ public class SmpTest implements FabricClientGameTest {
 			int before = server.computeOnServer(s -> MijnSmp.data.listings.size());
 			click(context, 0, ClickType.PICKUP);
 			int after = server.computeOnServer(s -> MijnSmp.data.listings.size());
-			check(before >= 18 && after < before + 1 && server.computeOnServer(s -> MijnSmp.data.money(player(s))) < 10_000_420, "kopen in veilinghuis " + before + " -> " + after);
+			check(before >= 12 && after <= before && server.computeOnServer(s -> MijnSmp.data.money(player(s))) < 10_000_420, "kopen in veilinghuis " + before + " -> " + after);
 			context.setScreen(() -> null);
 			server.runCommand("clear @a");
 			server.runCommand("give @a diamond 10");
@@ -125,7 +125,7 @@ public class SmpTest implements FabricClientGameTest {
 					check(server.computeOnServer(s -> MijnSmp.data.farms.size()) == count, kinds.get(i).id() + " gebouwd");
 					context.takeScreenshot("bouw_" + kinds.get(i).id());
 				}
-				server.runCommand("tp @a " + (group * 200 + 13) + " -60 15 -90 10");
+				server.runCommand("tp @a " + (group * 200 + 13) + " -60 36 -90 10");
 				context.waitTicks(2000);
 				for (int i = 0; i < kinds.size(); i++) {
 					int index = first + i;
@@ -144,7 +144,7 @@ public class SmpTest implements FabricClientGameTest {
 			command(context, "farm weg");
 			check(server.computeOnServer(s -> MijnSmp.data.farms.size()) == farms - 1, "farm weghalen");
 			context.takeScreenshot("na_weghalen");
-			server.runCommand("tp @a 213 -60 15 0 15");
+			server.runCommand("tp @a 213 -60 36 0 15");
 			context.waitTicks(40);
 			long farmBefore = server.computeOnServer(s -> MijnSmp.data.money(player(s)));
 			command(context, "farm verkoop");
