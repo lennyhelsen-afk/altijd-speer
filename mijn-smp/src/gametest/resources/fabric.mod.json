@@ -1,0 +1,2 @@
+{ "schemaVersion": 1, "id": "mijnsmp-test", "version": "1.0.0", "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["be.mijnsmp.test.SmpTest"] } }

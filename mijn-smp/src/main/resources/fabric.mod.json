@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "mijnsmp",
+	"version": "${version}",
+	"name": "Mijn SMP",
+	"description": "Je eigen SMP in singleplayer: geld, winkel, veilinghuis met nepspelers en gratis farms.",
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": { "main": ["be.mijnsmp.MijnSmp"], "client": ["be.mijnsmp.client.MijnSmpClient"] },
+	"depends": { "fabricloader": ">=0.17.3", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
