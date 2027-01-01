@@ -14,6 +14,7 @@ import be.mijnsmp.Prices;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -50,6 +51,9 @@ public class SmpTest implements FabricClientGameTest {
 			long sell = Prices.worth(new ItemStack(Prices.item(i.id())));
 			if (Prices.item(i.id()) == Items.AIR || sell >= i.price()) check(false, "winkel " + i.id() + " koop " + i.price() + " verkoop " + sell);
 		}
+		int farmsLeft;
+		long moneyLeft;
+		TestWorldSave save;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			var server = world.getServer();
 			world.getClientWorld().waitForChunksRender();
@@ -109,41 +113,53 @@ public class SmpTest implements FabricClientGameTest {
 			context.takeScreenshot("farmmenu");
 			context.setScreen(() -> null);
 
-			// Alle farms uit elkaar, om te zien of ze elk iets opleveren.
-			for (int i = 0; i < Farms.KINDS.size(); i++) {
-				Farms.Kind kind = Farms.KINDS.get(i);
-				String yaw = List.of("0", "90", "180", "-90").get(i % 4);
-				server.runCommand("tp @a " + (i * 48) + " -60 0 " + yaw + " 15");
-				context.waitTicks(30);
-				server.runCommand("kill @e[type=!player]");
-				command(context, "farm " + kind.id());
-				boolean built = server.computeOnServer(s -> !MijnSmp.data.farms.isEmpty() && MijnSmp.data.farms.getLast().kind.equals(kind.id()));
-				check(built, kind.id() + " gebouwd");
-				if (!built) continue;
-				context.waitTicks(kind.plant() == null ? 500 : 2400);
-				Map<String, Integer> loot = server.computeOnServer(s -> {
-					Map<String, Integer> found = new TreeMap<>();
-					for (Container barrel : Farms.barrels(player(s).level(), MijnSmp.data.farms.getLast())) {
-						for (ItemStack stack : barrel) if (!stack.isEmpty()) found.merge(stack.getItem().toString().replace("minecraft:", ""), stack.getCount(), Integer::sum);
-					}
-					return found;
-				});
-				check(!loot.isEmpty(), kind.id() + " opbrengst " + loot);
-				context.takeScreenshot("farm_" + kind.id());
+			// Twee groepen van negen, zodat alle farms van een groep tegelijk draaien.
+			for (int group = 0; group < 2; group++) {
+				int first = MijnSmp.data.farms.size();
+				List<Farms.Kind> kinds = Farms.KINDS.subList(group * 9, Math.min(Farms.KINDS.size(), group * 9 + 9));
+				for (int i = 0; i < kinds.size(); i++) {
+					int count = first + i + 1;
+					server.runCommand("tp @a " + (group * 200 + (i % 3) * 26) + " -60 " + (i / 3) * 30 + " " + List.of("0", "180").get(i % 2) + " 15");
+					context.waitTicks(25);
+					command(context, "farm " + kinds.get(i).id());
+					check(server.computeOnServer(s -> MijnSmp.data.farms.size()) == count, kinds.get(i).id() + " gebouwd");
+					context.takeScreenshot("bouw_" + kinds.get(i).id());
+				}
+				server.runCommand("tp @a " + (group * 200 + 13) + " -60 15 -90 10");
+				context.waitTicks(2000);
+				for (int i = 0; i < kinds.size(); i++) {
+					int index = first + i;
+					Map<String, Integer> loot = server.computeOnServer(s -> {
+						Map<String, Integer> found = new TreeMap<>();
+						for (Container barrel : Farms.barrels(player(s).level(), MijnSmp.data.farms.get(index))) {
+							for (ItemStack stack : barrel) if (!stack.isEmpty()) found.merge(stack.getItem().toString().replace("minecraft:", ""), stack.getCount(), Integer::sum);
+						}
+						return found;
+					});
+					check(!loot.isEmpty(), kinds.get(i).id() + " opbrengst " + loot);
+				}
+				context.takeScreenshot("groep_" + group);
 			}
 			int farms = server.computeOnServer(s -> MijnSmp.data.farms.size());
 			command(context, "farm weg");
 			check(server.computeOnServer(s -> MijnSmp.data.farms.size()) == farms - 1, "farm weghalen");
 			context.takeScreenshot("na_weghalen");
-			server.runCommand("tp @a 0 -60 0 0 15");
+			server.runCommand("tp @a 213 -60 15 0 15");
 			context.waitTicks(40);
 			long farmBefore = server.computeOnServer(s -> MijnSmp.data.money(player(s)));
 			command(context, "farm verkoop");
 			check(server.computeOnServer(s -> MijnSmp.data.money(player(s))) > farmBefore, "farms leegverkopen");
 
-			server.runCommand("save-all");
+			farmsLeft = server.computeOnServer(s -> MijnSmp.data.farms.size());
+			moneyLeft = server.computeOnServer(s -> MijnSmp.data.money(player(s)));
+			save = world.getWorldSave();
+		}
+		// Wereld sluiten en weer openen: alles moet er nog zijn.
+		try (TestSingleplayerContext world = save.open()) {
 			context.waitTicks(20);
-			check(server.computeOnServer(s -> Data.load(s).farms.size() == MijnSmp.data.farms.size() && !Data.load(s).listings.isEmpty()), "bewaren en laden");
+			String found = world.getServer().computeOnServer(s -> MijnSmp.data.farms.size() + " farms, geld " + MijnSmp.data.money(player(s)));
+			check(found.equals(farmsLeft + " farms, geld " + moneyLeft), "bewaard na opnieuw openen: " + found);
+			context.takeScreenshot("opnieuw_open");
 		}
 		System.out.println("SMPTEST problemen=" + problems.size());
 		if (!problems.isEmpty()) throw new AssertionError(problems.toString());

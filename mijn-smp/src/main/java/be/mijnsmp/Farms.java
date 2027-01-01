@@ -185,7 +185,7 @@ public final class Farms {
 		for (int cx : new int[] {2, x - 2}) for (int cz : new int[] {2, z - 2}) b.set(cx, 5, cz, "sea_lantern");
 		for (int cx : new int[] {0, x}) for (int cz : new int[] {0, z}) b.fill(cx, 1, cz, cx, 4, cz, "smooth_stone");
 		String light = "{min_inclusive:0,max_inclusive:15}";
-		b.set(sizeX / 2, 1, sizeZ / 2, "spawner{Delay:40s,MinSpawnDelay:100s,MaxSpawnDelay:200s,SpawnCount:4s,MaxNearbyEntities:10s,"
+		b.set(sizeX / 2, 1, sizeZ / 2, "spawner{Delay:40s,MinSpawnDelay:40s,MaxSpawnDelay:80s,SpawnCount:6s,MaxNearbyEntities:16s,"
 				+ "RequiredPlayerRange:64s,SpawnRange:3s,SpawnData:{entity:{id:\"minecraft:" + mob + "\",NoAI:1b,Silent:1b},"
 				+ "custom_spawn_rules:{block_light_limit:" + light + ",sky_light_limit:" + light + "}}}");
 	}
@@ -218,8 +218,8 @@ public final class Farms {
 
 	private static void grow(ServerLevel level, Data.Farm farm) {
 		int dx = farm.x2 - farm.x1 + 1, dz = farm.z2 - farm.z1 + 1;
-		// Ongeveer twintig keer zo snel als normaal.
-		for (int i = 0; i < 10; i++) {
+		// Ongeveer vijftig keer zo snel als normaal.
+		for (int i = 0; i < 25; i++) {
 			BlockPos pos = new BlockPos(farm.x1 + level.random.nextInt(dx), farm.y1 + 1 + level.random.nextInt(4), farm.z1 + level.random.nextInt(dz));
 			BlockState state = level.getBlockState(pos);
 			if (state.isRandomlyTicking()) state.randomTick(level, pos, level.random);

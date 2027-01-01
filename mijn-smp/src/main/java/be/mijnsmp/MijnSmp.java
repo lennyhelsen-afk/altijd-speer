@@ -100,8 +100,8 @@ public class MijnSmp implements ModInitializer {
 	}
 
 	private static void line(MinecraftServer server, int score, String text, String color) {
-		command(server, "scoreboard players set #regel" + score + " mijnsmp " + score);
-		command(server, "scoreboard players display name #regel" + score + " mijnsmp {\"text\":\"" + text + "\",\"color\":\"" + color + "\"}");
+		command(server, "scoreboard players set regel" + score + " mijnsmp " + score);
+		command(server, "scoreboard players display name regel" + score + " mijnsmp {\"text\":\"" + text + "\",\"color\":\"" + color + "\"}");
 	}
 
 	private static void give(ServerPlayer player, ItemStack stack) {
